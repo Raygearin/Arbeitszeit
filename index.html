@@ -50,7 +50,7 @@ $('date').value=today();$('month').value=today().slice(0,7);
 function mins(t){if(!t)return null;let p=t.split(':').map(Number);return p[0]*60+p[1]}
 function fmt(m){let s=m<0?'-':'';m=Math.abs(Math.round(m));return s+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h'}
 function duration(r){if(!r.start||!r.end)return 0;let a=mins(r.start),b=mins(r.end);if(b<=a)b+=1440;return b-a}
-function dayData(date){let list=records.filter(r=>r.date===date),gross=list.reduce((s,r)=>s+duration(r),0),pause=gross>540?45:gross>360?30:0,net=Math.max(0,gross-pause);return{list,gross,pause,net,balance:net-DAILY,open:list.some(r=>!r.end)}}
+function dayData(date){let list=records.filter(r=>r.date===date),gross=list.reduce((s,r)=>s+duration(r),0),pause=gross>360?30:0,net=Math.max(0,gross-pause);if(net>540){pause+=15;net-=15}return{list,gross,pause,net,balance:net-DAILY,open:list.some(r=>!r.end)}}
 function preview(){let s=$('start').value,e=$('end').value;if(!s){$('preview').textContent='Bitte Beginn eintragen. Du kannst einen Block auch ohne Endzeit speichern.';return}if(!e){$('preview').textContent='Offener Zeitblock ab '+s+' Uhr. Die Endzeit kannst du später ergänzen.';return}let a=mins(s),b=mins(e);if(b<=a)b+=1440;let d=b-a;$('preview').textContent='Zeitblock: '+fmt(d)+' (ohne automatische Pause; die Tagespause wird aus allen Blöcken gemeinsam berechnet).'}
 ['start','end'].forEach(id=>$(id).oninput=preview);preview();
 function resetForm(){editingId=null;$('formTitle').textContent='Neuen Zeitblock hinzufügen';$('save').textContent='Zeitblock speichern';$('cancelEdit').style.display='none';$('date').value=today();$('kind').value='Vor Ort';$('start').value='08:00';$('end').value='';$('note').value='';preview()}
