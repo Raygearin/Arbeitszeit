@@ -69,7 +69,8 @@ const initial=[
 ['Weizen',727],['Gerste',670],['Hafer',1150],['Raps',1305],['Austernpilze',1753],['Salat',2000],['Eier',2469],['Ziegenmilch abgepackt',4098],['Ziegenkäse abgepackt',3438],['Kleidung',20200],['Erdbeeren',910],['Alpakawolle',4276],['Grasballen',null],['Strohballen',88],['Silageballen',217],['Heuballen',null],['Mehl',1485],['Rapsöl',3526]
 ];
 const makeId=()=>Math.random().toString(36).slice(2,10);
-let products=[];\nlet purchases=[];
+let products=[];
+let purchases=[];
 try{let saved=JSON.parse(localStorage.getItem(KEY)||'null');products=Array.isArray(saved?.products)?saved.products:initial.map(([name,price])=>({id:makeId(),name,price,qty:'',unit:'t',month:''}));}catch(e){products=initial.map(([name,price])=>({id:makeId(),name,price,qty:'',unit:'t',month:''}))}
 try{const old=JSON.parse(localStorage.getItem(KEY)||'null');purchases=Array.isArray(old?.purchases)?old.purchases:[]}catch(e){purchases=[]}
 products.forEach(p=>{if(['Grasballen','Silageballen','Heuballen'].includes(p.name)){p.unit='Ballen';p.litersPerUnit=6000;}if(p.name==='Strohballen'){p.unit='Ballen';p.litersPerUnit=8250;}});
