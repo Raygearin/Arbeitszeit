@@ -130,20 +130,49 @@ function renderPurchases(){
  host.querySelectorAll('[data-drop-year]').forEach(zone=>{zone.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});zone.addEventListener('drop',e=>{e.preventDefault();if(!dragging)return;let p=purchases.find(x=>x.id===dragging);if(p){p.year=zone.dataset.dropYear==='none'?null:Number(zone.dataset.dropYear);save();renderPurchases()}dragging=null})});
 }
 $('addPurchase').onclick=()=>{let name=$('purchaseName').value.trim();if(!name){$('purchaseName').focus();return;}purchases.push({id:makeId(),name,cost:null,year:null});$('purchaseName').value='';save();renderPurchases()};$('purchaseName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addPurchase').click()});
-function seasonData(id,productId){if(!seasonRecords[id])seasonRecords[id]={};if(!seasonRecords[id][productId])seasonRecords[id][productId]={qty:'',revenue:''};return seasonRecords[id][productId]}
-function seasonProductTotal(id,productId){let d=seasonData(id,productId);return {qty:num(d.qty),revenue:num(d.revenue),average:num(d.qty)>0?num(d.revenue)/num(d.qty):0}}
+function seasonData(id,productId){
+ if(!seasonRecords[id])seasonRecords[id]={};
+ if(!seasonRecords[id][productId])seasonRecords[id][productId]={bookings:[]};
+ const d=seasonRecords[id][productId];
+ if(!Array.isArray(d.bookings)){
+  const qty=num(d.qty),revenue=num(d.revenue);
+  d.bookings=(qty>0||revenue>0)?[{id:makeId(),qty:String(d.qty??''),revenue:String(d.revenue??'')}]:[];
+  delete d.qty;delete d.revenue;
+ }
+ return d;
+}
+function seasonProductTotal(id,productId){
+ const d=seasonData(id,productId);
+ return d.bookings.reduce((a,b)=>{a.qty+=num(b.qty);a.revenue+=num(b.revenue);return a},{qty:0,revenue:0});
+}
 function renderSeason(){
  if(!seasons.length)seasons=[1];if(!seasons.includes(selectedSeason))selectedSeason=seasons[0];
  $('seasonSelect').innerHTML=seasons.slice().sort((a,b)=>a-b).map(n=>'<option value="'+n+'">Erntesaison '+n+'</option>').join('');
  $('seasonSelect').value=String(selectedSeason);
- $('seasonProducts').innerHTML=products.map(p=>{let d=seasonData(selectedSeason,p.id),t=seasonProductTotal(selectedSeason,p.id);return '<div class="product" data-season-product="'+escapeHtml(p.id)+'"><div class="product-top"><div><div class="product-name">'+escapeHtml(p.name)+'</div><div class="product-sub">Einheit: '+escapeHtml(p.unit||'Einheit')+'</div></div></div><div class="fields"><div class="field"><label>Verkaufte Menge ('+escapeHtml(p.unit||'Einheit')+')</label><input data-season-field="qty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="'+escapeHtml(d.qty)+'"></div><div class="field"><label>Erzielter Gesamterlös (€)</label><input data-season-field="revenue" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="'+escapeHtml(d.revenue)+'"></div><div class="field"><label>Durchschnittspreis je '+escapeHtml(p.unit||'Einheit')+'</label><input readonly value="'+(t.qty>0?euro(t.average):'–')+'" aria-label="Durchschnittspreis je Einheit"></div></div><div class="product-total"><span>Einnahmen für dieses Produkt</span><strong>'+euro(t.revenue)+'</strong></div></div>'}).join('')||'<div class="empty">Lege zuerst Produkte im Reiter „Ernte & Verkauf“ an.</div>';
- document.querySelectorAll('[data-season-product]').forEach(el=>{let pid=el.dataset.seasonProduct;el.querySelectorAll('[data-season-field]').forEach(inp=>{inp.addEventListener('input',()=>{let d=seasonData(selectedSeason,pid);d[inp.dataset.seasonField]=inp.value;save();let t=seasonProductTotal(selectedSeason,pid);el.querySelector('.product-total strong').textContent=euro(t.revenue);el.querySelector('[readonly]').value=t.qty>0?euro(t.average):'–';updateSeasonTotals()})})});
+ $('seasonProducts').innerHTML=products.map(p=>{
+  let d=seasonData(selectedSeason,p.id),t=seasonProductTotal(selectedSeason,p.id),bookings=d.bookings;
+  const bookingRows=bookings.length?bookings.map((b,i)=>'<div class="sell-item"><div><strong>Verkauf '+(i+1)+'</strong><small>'+num(b.qty).toLocaleString('de-DE',{maximumFractionDigits:2})+' '+escapeHtml(p.unit||'Einheiten')+' · '+euro(num(b.revenue))+'</small></div><div style="display:flex;align-items:center;gap:8px"><span class="sell-value">'+euro(num(b.revenue))+'</span><button class="remove" type="button" data-delete-booking="'+escapeHtml(b.id)+'" data-product="'+escapeHtml(p.id)+'">Löschen</button></div></div>').join(''):'<div class="empty">Noch kein Verkauf für dieses Produkt gebucht.</div>';
+  return '<div class="product" data-season-product="'+escapeHtml(p.id)+'"><div class="product-top"><div><div class="product-name">'+escapeHtml(p.name)+'</div><div class="product-sub">Einheit: '+escapeHtml(p.unit||'Einheit')+'</div></div></div><div style="margin:10px 0">'+bookingRows+'</div><div class="fields"><div class="field"><label>Menge dieses Verkaufs ('+escapeHtml(p.unit||'Einheit')+')</label><input data-new-qty type="number" min="0" step="0.01" inputmode="decimal" placeholder="z. B. 31"></div><div class="field"><label>Gesamterlös dieses Verkaufs (€)</label><input data-new-revenue type="number" min="0" step="0.01" inputmode="decimal" placeholder="z. B. 45300"></div><div class="field" style="align-self:end"><button class="primary" type="button" data-add-booking="'+escapeHtml(p.id)+'" style="width:100%">+ Verkauf buchen</button></div></div><div class="product-total"><span>Gesamtsumme aller Verkäufe · Ø '+(t.qty>0?euro(t.revenue/t.qty)+' je '+escapeHtml(p.unit||'Einheit'):'–')+'</span><strong>'+euro(t.revenue)+'</strong><div style="font-size:11px;margin-top:4px">'+t.qty.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+escapeHtml(p.unit||'Einheiten')+' insgesamt verkauft</div></div></div>';
+ }).join('')||'<div class="empty">Lege zuerst Produkte im Reiter „Ernte & Verkauf“ an.</div>';
+ $('seasonProducts').querySelectorAll('[data-add-booking]').forEach(btn=>btn.onclick=()=>{
+  const card=btn.closest('[data-season-product]'),qty=card.querySelector('[data-new-qty]').value,revenue=card.querySelector('[data-new-revenue]').value;
+  if(num(qty)<=0||revenue===''||!Number.isFinite(Number(String(revenue).replace(',','.')))||Number(revenue)<0){alert('Bitte gib eine Verkaufsmenge und den erzielten Gesamterlös ein.');return}
+  const d=seasonData(selectedSeason,btn.dataset.addBooking);
+  d.bookings.push({id:makeId(),qty,revenue});
+  save();renderSeason();
+ });
+ $('seasonProducts').querySelectorAll('[data-delete-booking]').forEach(btn=>btn.onclick=()=>{
+  const d=seasonData(selectedSeason,btn.dataset.product);
+  d.bookings=d.bookings.filter(b=>b.id!==btn.dataset.deleteBooking);
+  save();renderSeason();
+ });
  updateSeasonTotals();
 }
 function updateSeasonTotals(){
  let current=products.reduce((a,p)=>a+seasonProductTotal(selectedSeason,p.id).revenue,0);$('seasonRevenue').textContent=euro(current);
- let totalRevenue=0;let byProduct=products.map(p=>{let qty=0,revenue=0;Object.keys(seasonRecords).forEach(season=>{let d=seasonRecords[season]?.[p.id];if(d){qty+=num(d.qty);revenue+=num(d.revenue)}});totalRevenue+=revenue;return {p,qty,revenue,average:qty>0?revenue/qty:0}}).filter(x=>x.qty>0||x.revenue>0);
- const soldSeasonCount=Object.values(seasonRecords).filter(items=>Object.values(items||{}).some(d=>num(d.qty)>0||num(d.revenue)>0)).length;$('soldProducts').textContent=String(byProduct.length);$('allRevenue').textContent=euro(totalRevenue);$('soldSeasons').textContent=String(soldSeasonCount);
+ let totalRevenue=0;let byProduct=products.map(p=>{let qty=0,revenue=0;Object.keys(seasonRecords).forEach(season=>{let d=seasonData(season,p.id);let t=d.bookings.reduce((a,b)=>({qty:a.qty+num(b.qty),revenue:a.revenue+num(b.revenue)}),{qty:0,revenue:0});qty+=t.qty;revenue+=t.revenue});totalRevenue+=revenue;return {p,qty,revenue,average:qty>0?revenue/qty:0}}).filter(x=>x.qty>0||x.revenue>0);
+ const soldSeasonCount=Object.keys(seasonRecords).filter(season=>Object.keys(seasonRecords[season]||{}).some(pid=>{let d=seasonData(season,pid);return d.bookings.some(b=>num(b.qty)>0||num(b.revenue)>0)})).length;
+ $('soldProducts').textContent=String(byProduct.length);$('allRevenue').textContent=euro(totalRevenue);$('soldSeasons').textContent=String(soldSeasonCount);
  $('productSeasonTotals').innerHTML=byProduct.length?byProduct.map(x=>'<div class="sell-item"><div><strong>'+escapeHtml(x.p.name)+'</strong><small>'+x.qty.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+escapeHtml(x.p.unit||'Einheiten')+' verkauft · Ø '+euro(x.average)+' je '+escapeHtml(x.p.unit||'Einheit')+'</small></div><div class="sell-value">'+euro(x.revenue)+'</div></div>').join(''):'<div class="empty">Noch keine Verkäufe über die Erntesaisons eingetragen.</div>';
 }
 $('seasonSelect').onchange=()=>{selectedSeason=Number($('seasonSelect').value);save();renderSeason()};
