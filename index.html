@@ -84,6 +84,8 @@ try{let saved=JSON.parse(localStorage.getItem(KEY)||'null');products=Array.isArr
 try{const old=JSON.parse(localStorage.getItem(KEY)||'null');purchases=Array.isArray(old?.purchases)?old.purchases:[];seasonRecords=old?.seasonRecords&&typeof old.seasonRecords==='object'?old.seasonRecords:{};seasons=Array.isArray(old?.seasons)&&old.seasons.length?old.seasons:[1];selectedSeason=Number(old?.selectedSeason)||1}catch(e){purchases=[];seasonRecords={};seasons=[1]}
 products.forEach(p=>{if(['Grasballen','Silageballen','Heuballen'].includes(p.name)){p.unit='Ballen';p.litersPerUnit=6000;}if(p.name==='Strohballen'){p.unit='Ballen';p.litersPerUnit=8250;}});
 if(!products.some(p=>p.name==='Heuballen'))products.push({id:makeId(),name:'Heuballen',price:null,qty:'',unit:'Ballen',litersPerUnit:6000,month:''});
+const productOrder=['Weizen','Gerste','Hafer','Raps','Grasballen','Strohballen','Silageballen','Heuballen','Austernpilze','Salat','Erdbeeren','Eier','Kleidung','Alpakawolle','Ziegenmilch abgepackt','Ziegenkäse abgepackt','Mehl','Rapsöl'];
+products.sort((a,b)=>{const ai=productOrder.indexOf(a.name),bi=productOrder.indexOf(b.name);return (ai<0?productOrder.length:ai)-(bi<0?productOrder.length:bi)});
 purchases.forEach(p=>{if(p.cost===undefined)p.cost=null;if(p.year===undefined)p.year=null;});
 let currentMonth=1;
 try{currentMonth=Number(localStorage.getItem(KEY+'-month'))||1}catch(e){}
