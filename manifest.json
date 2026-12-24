@@ -1,1 +1,1 @@
-{"name":"Arbeitszeitrechner","short_name":"Arbeitszeit","start_url":"./","scope":"./","display":"standalone","background_color":"#f3f5f8","theme_color":"#172b4d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{"name":"LS Ernte- & Verkaufsplaner","short_name":"LS Ernteplaner","start_url":"./","scope":"./","display":"standalone","background_color":"#f1f4ef","theme_color":"#24452f","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
