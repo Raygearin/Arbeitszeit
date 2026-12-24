@@ -125,6 +125,16 @@ function plannedTotal(seasonId,p){let d=planData(seasonId,p.id);return (p.liters
 function seasonLabel(n){let y=baseYear+Number(n)-1;return 'Erntesaison '+n+' · Mai '+y+' – April '+(y+1)}
 function seasonProductSoldQty(seasonId,productId){let d=seasonRecords?.[seasonId]?.[productId];if(!d)return 0;if(Array.isArray(d.bookings))return d.bookings.reduce((a,b)=>a+num(b.qty),0);return num(d.qty)}
 if(!seasonPlans[1]){seasonPlans[1]={};products.forEach(p=>{seasonPlans[1][p.id]={qty:String(num(p.qty)+seasonProductSoldQty(1,p.id)),month:p.month||''}});save()}
+// Einmalige Korrektur: 40 bereits verkaufte Silageballen aus dem Plan der letzten abgeschlossenen Saison herausnehmen.
+if(localStorage.getItem(KEY+'-silage40-plan-correction')!=='1'){
+ const silage=products.find(p=>p.name.toLowerCase().includes('silageballen'));
+ if(silage){
+  const plan=planData(1,silage.id);
+  plan.qty=String(Math.max(0,num(plan.qty)-40));
+ }
+ localStorage.setItem(KEY+'-silage40-plan-correction','1');
+ save();
+}
 function render(){
  $('currentMonth').value=String(currentMonth);
  let sum=products.reduce((a,p)=>a+plannedTotal(selectedSeason,p),0);$('grandTotal').textContent=euro(sum);
