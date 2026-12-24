@@ -50,6 +50,7 @@ button{border:0;border-radius:11px;padding:11px 14px;font:650 14px -apple-system
 <div class="toolbar"><button class="secondary" id="export">Daten exportieren</button><button class="secondary" id="backup">Backup herunterladen</button><button class="secondary" id="restore">Backup laden</button><input id="file" type="file" accept="application/json" hidden></div>
 <p class="hint">Deine Eingaben werden automatisch auf diesem Gerät gespeichert. Mit dem Backup kannst du sie auf ein anderes Gerät übertragen.</p>
 </section>
+<section class="card" id="finalSummary"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="margin:0 0 4px">Gesamter erwarteter Gewinn</h2><span style="font-size:12px;color:var(--muted)">Alle eingetragenen Produkte und Mengen</span></div><strong id="grandTotalBottom" style="font-size:25px;color:var(--good);white-space:nowrap;font-variant-numeric:tabular-nums">0 €</strong></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id),KEY='ls-ernteplaner-v1';
@@ -76,7 +77,7 @@ function render(){
  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let p=products.find(x=>x.id===b.dataset.remove);if(p&&confirm('Produkt „'+p.name+'“ wirklich entfernen?')){products=products.filter(x=>x.id!==p.id);save();render()}});
  renderDue();updateTotals();
 }
-function updateTotals(){let sum=products.reduce((a,p)=>a+total(p),0);$('grandTotal').textContent=euro(sum)}
+function updateTotals(){let sum=products.reduce((a,p)=>a+total(p),0);$('grandTotal').textContent=euro(sum);$('grandTotalBottom').textContent=euro(sum)}
 function renderDue(){let due=products.filter(p=>Number(p.month)===currentMonth&&num(p.qty)>0);$('sellNotice').innerHTML='<strong>Was kann jetzt verkauft werden? · '+months[currentMonth-1]+'</strong>'+(due.length?due.length+' Produkte sind für diesen Monat eingeplant.':'Für diesen Monat ist aktuell kein Produkt mit Menge eingetragen.');$('dueProducts').innerHTML=due.length?due.map(p=>'<div class="sell-item"><div><strong>'+escapeHtml(p.name)+'</strong><small>'+num(p.qty).toLocaleString('de-DE')+' '+escapeHtml(p.unit||'Einheiten')+' · '+euro(num(p.price))+' je '+escapeHtml(p.unit||'Einheit')+'</small></div><div class="sell-value">'+euro(total(p))+'</div></div>').join(''):'<div class="empty">Für '+months[currentMonth-1]+' ist kein Verkauf eingetragen.</div>'}
 $('currentMonth').onchange=()=>{currentMonth=Number($('currentMonth').value);save();renderDue()};
 $('addProduct').onclick=()=>{let name=$('newName').value.trim(),price=$('newPrice').value,unit=$('newUnit').value.trim()||'Einheit';if(!name){alert('Bitte gib einen Produktnamen ein.');return}if(products.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('Dieses Produkt gibt es bereits in deiner Liste.');return}products.push({id:makeId(),name,price:price===''?null:num(price),qty:'',unit,month:''});$('newName').value='';$('newPrice').value='';$('newUnit').value='t';save();render()};
