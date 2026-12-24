@@ -59,7 +59,6 @@ button{border:0;border-radius:11px;padding:11px 14px;font:650 14px -apple-system
  <section class="card"><h2>Gewünschte Einkäufe</h2><p class="hint" style="margin-top:-5px">Sammle zuerst alle gewünschten Anschaffungen oben. Schiebe sie anschließend in Jahr 1, 2 oder 3. Den Preis kannst du direkt im jeweiligen Jahresbereich eintragen.</p>
  <div class="purchase-form"><div class="field"><label for="purchaseName">Was wird benötigt?</label><input id="purchaseName" placeholder="z. B. neuer Traktor, Saatgut, Gebäude ..."></div><button class="primary" id="addPurchase" type="button">Hinzufügen</button></div>
  
- <div class="purchase-summary" id="purchaseSummary"></div>
  <div class="purchase-list" id="purchaseList"><div class="empty">Noch keine gewünschten Einkäufe eingetragen.</div></div></section>
 </section>
 </main>
@@ -79,8 +78,6 @@ products.forEach(p=>{if(['Grasballen','Silageballen','Heuballen'].includes(p.nam
 if(!products.some(p=>p.name==='Heuballen'))products.push({id:makeId(),name:'Heuballen',price:null,qty:'',unit:'Ballen',litersPerUnit:6000,month:''});
 purchases.forEach(p=>{if(p.cost===undefined)p.cost=null;if(p.year===undefined)p.year=null;});
 let currentMonth=1;
-$('purchaseYear').innerHTML=[0,1,2].map(n=>'<option value="'+(baseYear+n)+'">'+(n===0?'Dieses Jahr':n===1?'Nächstes Jahr':'Übernächstes Jahr')+' ('+(baseYear+n)+')</option>').join('');
-$('purchaseYear').value=String(baseYear);
 try{currentMonth=Number(localStorage.getItem(KEY+'-month'))||1}catch(e){}
 $('currentMonth').innerHTML=months.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');$('currentMonth').value=String(currentMonth);
 const euro=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(Number.isFinite(n)?n:0);
