@@ -64,7 +64,7 @@ button{border:0;border-radius:11px;padding:11px 14px;font:650 14px -apple-system
 <section class="tab-panel" id="seasonTab" hidden>
  <section class="card"><h2>Erntesaison auswählen</h2><div class="topbar"><div class="field"><label for="seasonSelect">Saison</label><select id="seasonSelect"></select></div><div class="field"><label>Gesamterlös dieser Saison</label><div class="stat"><strong id="seasonRevenue">0 €</strong><span>Summe aller Produkte</span></div></div></div><div class="toolbar"><button class="primary" id="addSeason" type="button">+ Erntesaison hinzufügen</button></div><p class="hint">Trage je Produkt die tatsächlich verkaufte Menge und den dafür erzielten Gesamterlös ein. Der durchschnittliche Verkaufspreis je Einheit wird automatisch berechnet.</p></section>
  <section class="card"><h2>Verkäufe dieser Erntesaison</h2><div class="product-list" id="seasonProducts"></div></section>
- <section class="card"><h2>Gesamtübersicht aller Erntesaisons</h2><div class="stats"><div class="stat"><span>Verkaufte Gesamtmenge</span><strong id="allQty">0</strong></div><div class="stat"><span>Gesamteinnahmen</span><strong id="allRevenue">0 €</strong></div><div class="stat"><span>Durchschnittserlös je Einheit</span><strong id="allAverage">–</strong></div></div><div id="productSeasonTotals" style="margin-top:14px"></div></section>
+ <section class="card"><h2>Gesamtübersicht aller Erntesaisons</h2><div class="stats"><div class="stat"><span>Produkte mit Verkäufen</span><strong id="soldProducts">0</strong></div><div class="stat"><span>Gesamteinnahmen</span><strong id="allRevenue">0 €</strong></div><div class="stat"><span>Erntesaisons mit Verkäufen</span><strong id="soldSeasons">0</strong></div></div><div id="productSeasonTotals" style="margin-top:14px"></div></section>
 </section>
 </main>
 <script>
@@ -140,8 +140,8 @@ function renderSeason(){
 }
 function updateSeasonTotals(){
  let current=products.reduce((a,p)=>a+seasonProductTotal(selectedSeason,p.id).revenue,0);$('seasonRevenue').textContent=euro(current);
- let totalQty=0,totalRevenue=0;let byProduct=products.map(p=>{let qty=0,revenue=0;Object.keys(seasonRecords).forEach(season=>{let d=seasonRecords[season]?.[p.id];if(d){qty+=num(d.qty);revenue+=num(d.revenue)}});totalQty+=qty;totalRevenue+=revenue;return {p,qty,revenue,average:qty>0?revenue/qty:0}}).filter(x=>x.qty>0||x.revenue>0);
- $('allQty').textContent=totalQty.toLocaleString('de-DE',{maximumFractionDigits:2});$('allRevenue').textContent=euro(totalRevenue);$('allAverage').textContent=totalQty>0?euro(totalRevenue/totalQty):'–';
+ let totalRevenue=0;let byProduct=products.map(p=>{let qty=0,revenue=0;Object.keys(seasonRecords).forEach(season=>{let d=seasonRecords[season]?.[p.id];if(d){qty+=num(d.qty);revenue+=num(d.revenue)}});totalRevenue+=revenue;return {p,qty,revenue,average:qty>0?revenue/qty:0}}).filter(x=>x.qty>0||x.revenue>0);
+ const soldSeasonCount=Object.values(seasonRecords).filter(items=>Object.values(items||{}).some(d=>num(d.qty)>0||num(d.revenue)>0)).length;$('soldProducts').textContent=String(byProduct.length);$('allRevenue').textContent=euro(totalRevenue);$('soldSeasons').textContent=String(soldSeasonCount);
  $('productSeasonTotals').innerHTML=byProduct.length?byProduct.map(x=>'<div class="sell-item"><div><strong>'+escapeHtml(x.p.name)+'</strong><small>'+x.qty.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+escapeHtml(x.p.unit||'Einheiten')+' verkauft · Ø '+euro(x.average)+' je '+escapeHtml(x.p.unit||'Einheit')+'</small></div><div class="sell-value">'+euro(x.revenue)+'</div></div>').join(''):'<div class="empty">Noch keine Verkäufe über die Erntesaisons eingetragen.</div>';
 }
 $('seasonSelect').onchange=()=>{selectedSeason=Number($('seasonSelect').value);save();renderSeason()};
