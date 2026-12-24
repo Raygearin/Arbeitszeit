@@ -92,6 +92,30 @@ try{currentMonth=Number(localStorage.getItem(KEY+'-month'))||1}catch(e){}
 $('currentMonth').innerHTML=months.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');$('currentMonth').value=String(currentMonth);
 const euro=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(Number.isFinite(n)?n:0);
 const num=v=>{let n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)&&n>0?n:0};
+// Bereits vor der automatischen Bestandsabbuchung gebuchte Verkäufe einmalig vom Lager abziehen.
+let migratedSales=false;
+Object.keys(seasonRecords||{}).forEach(seasonId=>{
+ const entries=seasonRecords[seasonId]||{};
+ Object.keys(entries).forEach(productId=>{
+  const product=products.find(p=>p.id===productId);
+  if(!product)return;
+  const data=entries[productId];
+  if(!Array.isArray(data.bookings)){
+   const qty=num(data.qty),revenue=num(data.revenue);
+   data.bookings=(qty>0||revenue>0)?[{id:makeId(),qty:String(data.qty??''),revenue:String(data.revenue??'')}]:[];
+   delete data.qty;delete data.revenue;
+  }
+  data.bookings.forEach(booking=>{
+   if(booking.deductedQty===undefined){
+    const sold=num(booking.qty);
+    product.qty=String(Math.max(0,num(product.qty)-sold));
+    booking.deductedQty=sold;
+    migratedSales=true;
+   }
+  });
+ });
+});
+if(migratedSales)localStorage.setItem(KEY,JSON.stringify({products,purchases,seasonRecords,seasons,selectedSeason}));
 function save(){localStorage.setItem(KEY,JSON.stringify({products,purchases,seasonRecords,seasons,selectedSeason}));localStorage.setItem(KEY+'-month',String(currentMonth))}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function total(p){return (p.litersPerUnit?num(p.qty)*p.litersPerUnit/1000:num(p.qty))*num(p.price)}
