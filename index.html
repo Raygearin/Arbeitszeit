@@ -156,15 +156,23 @@ function renderSeason(){
  }).join('')||'<div class="empty">Lege zuerst Produkte im Reiter „Ernte & Verkauf“ an.</div>';
  $('seasonProducts').querySelectorAll('[data-add-booking]').forEach(btn=>btn.onclick=()=>{
   const card=btn.closest('[data-season-product]'),qty=card.querySelector('[data-new-qty]').value,revenue=card.querySelector('[data-new-revenue]').value;
-  if(num(qty)<=0||revenue===''||!Number.isFinite(Number(String(revenue).replace(',','.')))||Number(revenue)<0){alert('Bitte gib eine Verkaufsmenge und den erzielten Gesamterlös ein.');return}
+  const product=products.find(p=>p.id===btn.dataset.addBooking);
+  const soldQty=num(qty),available=num(product?.qty);
+  if(soldQty<=0||revenue===''||!Number.isFinite(Number(String(revenue).replace(',','.')))||Number(revenue)<0){alert('Bitte gib eine Verkaufsmenge und den erzielten Gesamterlös ein.');return}
+  if(!product){alert('Produkt wurde nicht gefunden.');return}
+  if(soldQty>available){alert('Du hast nur noch '+available.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+(product.unit||'Einheiten')+' auf Lager. Bitte prüfe die Verkaufsmenge.');return}
   const d=seasonData(selectedSeason,btn.dataset.addBooking);
-  d.bookings.push({id:makeId(),qty,revenue});
-  save();renderSeason();
+  d.bookings.push({id:makeId(),qty,revenue,deductedQty:soldQty});
+  product.qty=String(Math.max(0,available-soldQty));
+  save();render();renderSeason();
  });
  $('seasonProducts').querySelectorAll('[data-delete-booking]').forEach(btn=>btn.onclick=()=>{
   const d=seasonData(selectedSeason,btn.dataset.product);
+  const booking=d.bookings.find(b=>b.id===btn.dataset.deleteBooking);
+  const product=products.find(p=>p.id===btn.dataset.product);
+  if(booking&&booking.deductedQty&&product)product.qty=String(num(product.qty)+num(booking.deductedQty));
   d.bookings=d.bookings.filter(b=>b.id!==btn.dataset.deleteBooking);
-  save();renderSeason();
+  save();render();renderSeason();
  });
  updateSeasonTotals();
 }
