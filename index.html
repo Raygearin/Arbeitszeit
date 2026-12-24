@@ -2,77 +2,89 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#172b4d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Arbeitszeit">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>Arbeitszeitrechner</title>
+<meta name="theme-color" content="#24452f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LS Ernteplaner">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>LS Ernte- & Verkaufsplaner</title>
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--ink:#172b4d;--muted:#667085;--line:#e4e8ef;--accent:#2457a7;--good:#16835d;--bad:#c33d4b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182230;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:30px}
-header{background:var(--ink);color:white;padding:25px 20px 30px;border-radius:0 0 24px 24px}header small{opacity:.7;letter-spacing:.12em;text-transform:uppercase}h1{font-size:27px;margin:7px 0 5px}header p{margin:0;color:#d9e2f0;font-size:14px}
-main{max-width:760px;margin:-12px auto 0;padding:0 14px}.card{background:var(--card);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 26px #172b4d0c;border:1px solid #e9edf3}
-h2{font-size:17px;margin:0 0 15px;color:var(--ink)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}
-label{font-size:13px;font-weight:600;color:#475467}input,select{width:100%;font:inherit;border:1px solid #d5dbe5;border-radius:11px;padding:12px;background:white;min-height:46px}
-button{border:0;border-radius:12px;padding:12px 15px;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}.primary{background:var(--accent);color:white;width:100%;margin-top:14px}.secondary{background:#edf2f8;color:var(--ink)}.danger{background:#fff0f1;color:var(--bad);padding:8px 11px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#f6f8fb;border-radius:13px;padding:13px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
-.positive{color:var(--good)!important}.negative{color:var(--bad)!important}.result,.hint{font-size:12px;color:var(--muted);line-height:1.55;margin-top:12px}.entry{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.entry strong{display:block;color:var(--ink)}.entry small{color:var(--muted);display:block;margin-top:4px}.right{text-align:right;white-space:nowrap}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.toolbar button{flex:1}.monthhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.monthhead input{max-width:170px}.empty{text-align:center;color:var(--muted);padding:22px 0;font-size:14px}.day{padding:12px 0;border-top:1px solid var(--line)}.dayhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:5px}.segment{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 8px 10px;border-left:3px solid #b8c9e2;margin:7px 0}.segment small{display:block;color:var(--muted);margin-top:3px}.segment-actions{display:flex;gap:6px;align-items:center}.segment-actions button{font-size:12px;padding:8px}.openflag{color:#b7791f!important;font-weight:700}
-@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}main{padding:0 20px}.card{padding:22px}}
-@media(prefers-color-scheme:dark){:root{--bg:#101722;--card:#192333;--ink:#e6edf7;--muted:#a3afc0;--line:#2c394b}body{color:#e6edf7}header{background:#101d31}.stat{background:#202d40}input,select{background:#111c2a;color:#e6edf7;border-color:#39485d}.secondary{background:#29384d;color:#e6edf7}.danger{background:#3a2028}label{color:#c3cede}}
-</style></head>
+:root{--bg:#f1f4ef;--card:#fff;--ink:#203b29;--muted:#667568;--line:#dfe7dd;--accent:#426d45;--accent2:#e9f1e7;--good:#1d7542;--warn:#94651c;--bad:#b43d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1d2b20;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:35px}
+header{background:linear-gradient(135deg,#203b29,#426d45);color:#fff;padding:27px 19px 36px;border-radius:0 0 25px 25px}header small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.78}h1{font-size:27px;margin:8px 0 5px}header p{margin:0;color:#e0ebdf;font-size:14px}
+main{max-width:980px;margin:-15px auto 0;padding:0 13px}.card{background:var(--card);border:1px solid #e6ece4;border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 7px 25px #203b2910}
+h2{font-size:17px;color:var(--ink);margin:0 0 13px}.topbar{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;font-weight:700;color:var(--muted)}
+input,select{width:100%;min-width:0;border:1px solid #d5dfd3;border-radius:10px;padding:10px 11px;background:#fff;color:#1d2b20;font:inherit;min-height:43px}input[type=number]{font-variant-numeric:tabular-nums}
+.info{margin-top:13px;border-radius:13px;background:var(--accent2);padding:13px;color:#294a30;font-size:13px;line-height:1.45}.info strong{display:block;font-size:14px;margin-bottom:3px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#f6f8f5;border:1px solid #edf1eb;border-radius:13px;padding:13px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;color:var(--ink);font-size:22px;margin-top:4px;font-variant-numeric:tabular-nums}
+.product-list{display:flex;flex-direction:column;gap:9px}.product{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}.product-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.product-name{font-weight:750;color:var(--ink);font-size:15px}.product-sub{font-size:11px;color:var(--muted);margin-top:2px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.fields .field label{font-size:11px}.fields input,.fields select{padding:9px;font-size:14px;min-height:40px}.product-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #edf1eb;margin-top:10px;padding-top:9px;font-size:12px;color:var(--muted)}.product-total strong{font-size:16px;color:var(--good);font-variant-numeric:tabular-nums}
+.month-pill{background:#edf4eb;color:#315b36;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:700}.remove{background:#fff0ef;color:var(--bad);border:0;border-radius:9px;padding:7px 9px;font-size:12px}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px;background:#f8faf7;border-radius:12px}.sell-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.sell-item:last-child{border-bottom:0}.sell-item strong{display:block;color:var(--ink)}.sell-item small{display:block;color:var(--muted);margin-top:3px}.sell-value{white-space:nowrap;color:var(--good);font-weight:750;font-variant-numeric:tabular-nums}
+button{border:0;border-radius:11px;padding:11px 14px;font:650 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}.primary{background:var(--accent);color:white}.secondary{background:#edf2eb;color:var(--ink)}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.toolbar button{flex:1}.add-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:9px}.add-grid .field label{font-size:11px}.add-grid input{min-height:42px;padding:9px}.add-btn{width:100%;margin-top:10px}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:10px 0 0}
+@media(min-width:650px){main{padding:0 20px}.card{padding:21px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.product{display:grid;grid-template-columns:1.15fr 2.8fr 1.2fr;align-items:center;gap:14px}.product-top{margin:0}.fields{grid-template-columns:repeat(3,minmax(0,1fr))}.product-total{border:0;border-left:1px solid var(--line);margin:0;padding:0 0 0 13px;display:block;text-align:right}.product-total strong{display:block;margin-top:4px}.product-sub{margin-top:3px}}
+@media(max-width:370px){.topbar{grid-template-columns:1fr}.fields{gap:7px}.stats{gap:7px}.stat strong{font-size:19px}}
+@media(prefers-color-scheme:dark){:root{--bg:#111a14;--card:#1c2a20;--ink:#e0ebdf;--muted:#a8b7aa;--line:#354638;--accent2:#263d2b}body{color:#e0ebdf}header{background:linear-gradient(135deg,#14251a,#315738)}.card,.product{background:var(--card);border-color:#2b3d30}input,select{background:#152119;color:#e0ebdf;border-color:#435847}.stat,.empty{background:#223126;border-color:#344638}.info{color:#d8ead8}.product-total{border-color:#354638}.secondary{background:#304334;color:#e0ebdf}.remove{background:#422b2a}}
+</style>
+</head>
 <body>
-<header><small>Persönlicher Arbeitszeitrechner</small><h1>Arbeitszeit</h1><p>Mehrere Arbeitsblöcke pro Tag erfassen – auch nachträglich.</p></header>
+<header><small>Landwirtschafts-Simulator · Hofverwaltung</small><h1>Ernte- & Verkaufsplaner</h1><p>Bestände eintragen, Verkauf planen und den möglichen Erlös im Blick behalten.</p></header>
 <main>
 <section class="card">
-<h2 id="formTitle">Neuen Zeitblock hinzufügen</h2>
-<div class="grid">
-<div class="field"><label for="date">Datum</label><input id="date" type="date"></div>
-<div class="field"><label for="kind">Arbeitsart</label><select id="kind"><option>Vor Ort</option><option>Dienstgang</option><option>Homeoffice</option></select></div>
-<div class="field"><label for="start">Beginn</label><input id="start" type="time" value="08:00"></div>
-<div class="field"><label for="end">Ende (kann offen bleiben)</label><input id="end" type="time"></div>
-<div class="field full"><label for="note">Notiz (optional)</label><input id="note" placeholder="z. B. Veranstaltung, Termin …"></div>
-</div>
-<div class="result" id="preview">Du kannst einen Block auch ohne Endzeit speichern und später beenden.</div>
-<button class="primary" id="save">Zeitblock speichern</button>
-<button class="secondary" id="cancelEdit" style="display:none;width:100%;margin-top:8px">Bearbeitung abbrechen</button>
-<p class="hint">Du kannst beliebig viele Blöcke für denselben Tag erfassen, zum Beispiel zuerst „Vor Ort“ und später „Homeoffice“. Ein Block ohne Endzeit bleibt offen und kann später ergänzt werden. Die Sollzeit beträgt 7:42 Stunden pro Arbeitstag.</p>
+<h2>Aktueller Spielmonat</h2>
+<div class="topbar"><div class="field"><label for="currentMonth">Welchen Monat habt ihr gerade?</label><select id="currentMonth"></select></div><div class="field"><label>Dein geplanter Gesamterlös</label><div class="stat"><strong id="grandTotal">0 €</strong><span>aus allen eingetragenen Mengen</span></div></div></div>
+<div class="info" id="sellNotice"><strong>Was kann jetzt verkauft werden?</strong>Wähle oben euren aktuellen Spielmonat.</div>
 </section>
-<section class="card"><h2>Überblick</h2><div class="stats">
-<div class="stat"><span>Überstunden gesamt</span><strong id="balance">0:00 h</strong></div><div class="stat"><span>Arbeitszeit diesen Monat</span><strong id="monthHours">0:00 h</strong></div><div class="stat"><span>Arbeitstage diesen Monat</span><strong id="days">0</strong></div><div class="stat"><span>Ø pro Arbeitstag</span><strong id="average">0:00 h</strong></div>
-</div></section>
-<section class="card"><div class="monthhead"><h2 style="margin:0">Monatsübersicht</h2><input id="month" type="month"></div>
-<div class="stats" style="margin-bottom:14px"><div class="stat"><span>Monatssaldo</span><strong id="monthBalance">0:00 h</strong></div><div class="stat"><span>Monatssoll</span><strong id="target">0:00 h</strong></div></div>
-<div id="entries"><div class="empty">Noch keine Einträge vorhanden.</div></div>
-<div class="toolbar"><button class="secondary" id="csv">CSV exportieren</button><button class="secondary" id="backup">Daten sichern</button><button class="secondary" id="restore">Backup laden</button><input id="file" type="file" accept="application/json" hidden></div>
-<p class="hint">Die Einträge werden lokal auf diesem Gerät gespeichert. Exportiere regelmäßig ein Backup.</p></section>
+<section class="card">
+<h2>Ernte und Produkte</h2>
+<div class="product-list" id="products"></div>
+<p class="hint">Menge und Preis kannst du jederzeit ändern. Die Berechnung lautet: Menge × Preis je Einheit. Die vorgegebenen Preise sind als €/t hinterlegt. Bei Grasballen fehlt noch ein Preis – den kannst du selbst eintragen.</p>
+</section>
+<section class="card">
+<h2>Eigenes Produkt hinzufügen</h2>
+<div class="add-grid">
+<div class="field"><label for="newName">Produktname</label><input id="newName" placeholder="z. B. Mais"></div>
+<div class="field"><label for="newPrice">Preis je Einheit (€)</label><input id="newPrice" type="number" min="0" step="0.01" placeholder="Preis"></div>
+<div class="field"><label for="newUnit">Einheit</label><input id="newUnit" value="t" placeholder="z. B. t"></div>
+</div>
+<button class="primary add-btn" id="addProduct">+ Produkt hinzufügen</button>
+</section>
+<section class="card">
+<h2>Verkauf in diesem Monat</h2>
+<div id="dueProducts"><div class="empty">Wähle einen Monat und trage bei den Produkten einen Verkaufsmonat ein.</div></div>
+<div class="toolbar"><button class="secondary" id="export">Daten exportieren</button><button class="secondary" id="backup">Backup herunterladen</button><button class="secondary" id="restore">Backup laden</button><input id="file" type="file" accept="application/json" hidden></div>
+<p class="hint">Deine Eingaben werden automatisch auf diesem Gerät gespeichert. Mit dem Backup kannst du sie auf ein anderes Gerät übertragen.</p>
+</section>
 </main>
 <script>
-const $=id=>document.getElementById(id),KEY='arbeitszeit-v1',DAILY=462;let records=[],editingId=null;
-try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[];records=records.map(r=>({...r,id:r.id??Date.now()+Math.random(),start:r.start??'',end:r.end??'',kind:r.kind??'Vor Ort',note:r.note??''}))}catch(e){records=[]}
-function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-$('date').value=today();$('month').value=today().slice(0,7);
-function mins(t){if(!t)return null;let p=t.split(':').map(Number);return p[0]*60+p[1]}
-function fmt(m){let s=m<0?'-':'';m=Math.abs(Math.round(m));return s+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h'}
-function duration(r){if(!r.start||!r.end)return 0;let a=mins(r.start),b=mins(r.end);if(b<=a)b+=1440;return b-a}
-function dayData(date){let list=records.filter(r=>r.date===date),gross=list.reduce((s,r)=>s+duration(r),0),pause=gross>360?30:0,net=Math.max(0,gross-pause);if(net>540){pause+=15;net-=15}return{list,gross,pause,net,balance:net-DAILY,open:list.some(r=>!r.end)}}
-function preview(){let s=$('start').value,e=$('end').value;if(!s){$('preview').textContent='Bitte Beginn eintragen. Du kannst einen Block auch ohne Endzeit speichern.';return}if(!e){$('preview').textContent='Offener Zeitblock ab '+s+' Uhr. Die Endzeit kannst du später ergänzen.';return}let a=mins(s),b=mins(e);if(b<=a)b+=1440;let d=b-a;$('preview').textContent='Zeitblock: '+fmt(d)+' (ohne automatische Pause; die Tagespause wird aus allen Blöcken gemeinsam berechnet).'}
-['start','end'].forEach(id=>$(id).oninput=preview);preview();
-function resetForm(){editingId=null;$('formTitle').textContent='Neuen Zeitblock hinzufügen';$('save').textContent='Zeitblock speichern';$('cancelEdit').style.display='none';$('date').value=today();$('kind').value='Vor Ort';$('start').value='08:00';$('end').value='';$('note').value='';preview()}
-$('save').onclick=()=>{let date=$('date').value,start=$('start').value,end=$('end').value;if(!date||!start){alert('Bitte mindestens Datum und Beginn eintragen.');return}if(end){let span=mins(end)-mins(start);if(span<=0)span+=1440;if(span>645){alert('Ein einzelner Zeitblock darf höchstens 10:45 Stunden dauern.');return}}
-if(!editingId&&records.some(r=>!r.end)){alert('Es gibt bereits einen offenen Zeitblock. Bitte beende oder ergänze diesen zuerst.');return}
-let item={id:editingId??Date.now(),date,start,end,kind:$('kind').value,note:$('note').value.trim()};
-if(editingId)records=records.map(r=>r.id===editingId?item:r);else records.push(item);
-records.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));persist();resetForm()};
-$('cancelEdit').onclick=resetForm;
-function edit(id){let r=records.find(x=>String(x.id)===String(id));if(!r)return;editingId=r.id;$('formTitle').textContent='Zeitblock bearbeiten';$('save').textContent='Änderungen speichern';$('cancelEdit').style.display='block';$('date').value=r.date;$('kind').value=r.kind;$('start').value=r.start;$('end').value=r.end;$('note').value=r.note||'';preview();window.scrollTo({top:0,behavior:'smooth'})}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
-function render(){let month=$('month').value,dates=[...new Set(records.filter(r=>r.date.startsWith(month)).map(r=>r.date))].sort().reverse(),worked=0,bal=0,openAny=false;
-let days=dates.map(date=>{let d=dayData(date);worked+=d.net;bal+=d.balance;openAny=openAny||d.open;return{date,...d}});
-let allDates=[...new Set(records.map(r=>r.date))],all=allDates.reduce((s,date)=>s+dayData(date).balance,0);
-$('balance').textContent=fmt(all);$('balance').className=all>=0?'positive':'negative';$('monthHours').textContent=fmt(worked);$('days').textContent=dates.length;$('average').textContent=fmt(dates.length?worked/dates.length:0);$('monthBalance').textContent=fmt(bal);$('monthBalance').className=bal>=0?'positive':'negative';$('target').textContent=fmt(dates.length*DAILY);
-$('entries').innerHTML=days.length?days.map(d=>'<div class="day"><div class="dayhead"><strong>'+new Date(d.date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})+'</strong><strong>'+fmt(d.net)+'</strong></div>'+d.list.sort((a,b)=>a.start.localeCompare(b.start)).map(r=>'<div class="segment"><div><strong>'+esc(r.start)+' – '+(r.end?esc(r.end):'<span class="openflag">offen</span>')+'</strong><small>'+esc(r.kind)+(r.note?' · '+esc(r.note):'')+'</small></div><div class="segment-actions"><button class="secondary" data-edit="'+esc(r.id)+'">Bearbeiten</button><button class="danger" data-del="'+esc(r.id)+'">✕</button></div></div>').join('')+'<small>Tagespause: '+d.pause+' Min. · Tagessaldo: <span class="'+(d.balance>=0?'positive':'negative')+'">'+(d.balance>=0?'+':'')+fmt(d.balance)+'</span>'+(d.open?' · <span class="openflag">Zeitblock noch offen</span>':'')+'</small></div>').join(''):'<div class="empty">Für diesen Monat gibt es noch keine Einträge.</div>';
-document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Zeitblock löschen?')){records=records.filter(r=>String(r.id)!==b.dataset.del);persist()}})}
-$('month').onchange=render;
-function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-$('csv').onclick=()=>{let rows=[['Datum','Beginn','Ende','Arbeitsart','Notiz'],...records.map(r=>[r.date,r.start,r.end,r.kind,r.note])],csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'arbeitszeiten.csv')};
-$('backup').onclick=()=>download(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),'arbeitszeit-backup.json');
-$('restore').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(Array.isArray(d)&&confirm('Backup importieren und aktuelle Einträge ersetzen?')){records=d;persist();resetForm()}}catch(err){alert('Datei konnte nicht gelesen werden.')}e.target.value=''};
-render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+const $=id=>document.getElementById(id),KEY='ls-ernteplaner-v1';
+const months=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const initial=[
+['Weizen',727],['Gerste',670],['Hafer',1150],['Raps',1305],['Austernpilze',1753],['Salat',2000],['Eier',2469],['Ziegenmilch abgepackt',4098],['Ziegenkäse abgepackt',3438],['Kleidung',20200],['Erdbeeren',910],['Alpakawolle',4276],['Grasballen',null],['Strohballen',88],['Silageballen',217],['Mehl',1485],['Rapsöl',3526]
+];
+const makeId=()=>Math.random().toString(36).slice(2,10);
+let products=[];
+try{let saved=JSON.parse(localStorage.getItem(KEY)||'null');products=Array.isArray(saved?.products)?saved.products:initial.map(([name,price])=>({id:makeId(),name,price,qty:'',unit:'t',month:''}));}catch(e){products=initial.map(([name,price])=>({id:makeId(),name,price,qty:'',unit:'t',month:''}))}
+let currentMonth=1;
+try{currentMonth=Number(localStorage.getItem(KEY+'-month'))||1}catch(e){}
+$('currentMonth').innerHTML=months.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');$('currentMonth').value=String(currentMonth);
+const euro=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(Number.isFinite(n)?n:0);
+const num=v=>{let n=Number(String(v??'').replace(',','.'));return Number.isFinite(n)&&n>0?n:0};
+function save(){localStorage.setItem(KEY,JSON.stringify({products}));localStorage.setItem(KEY+'-month',String(currentMonth))}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function total(p){return num(p.qty)*num(p.price)}
+function render(){
+ $('currentMonth').value=String(currentMonth);
+ let sum=products.reduce((a,p)=>a+total(p),0);$('grandTotal').textContent=euro(sum);
+ $('products').innerHTML=products.map(p=>'<div class="product" data-id="'+escapeHtml(p.id)+'"><div class="product-top"><div><div class="product-name">'+escapeHtml(p.name)+'</div><div class="product-sub">'+(p.price===null||p.price===''?'Preis noch offen':'Preis je '+escapeHtml(p.unit||'Einheit'))+'</div></div><button class="remove" data-remove="'+escapeHtml(p.id)+'" aria-label="Produkt löschen">Entfernen</button></div><div class="fields"><div class="field"><label>Menge ('+escapeHtml(p.unit||'Einheit')+')</label><input data-field="qty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="'+escapeHtml(p.qty)+'"></div><div class="field"><label>Preis je '+escapeHtml(p.unit||'Einheit')+' (€)</label><input data-field="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Preis fehlt" value="'+(p.price??'')+'"></div><div class="field"><label>Verkaufsmonat</label><select data-field="month"><option value="">Noch offen</option>'+months.map((m,i)=>'<option value="'+(i+1)+'" '+(Number(p.month)===i+1?'selected':'')+'>'+m+'</option>').join('')+'</select></div></div><div class="product-total"><span>Erwarteter Gewinn</span><strong>'+euro(total(p))+'</strong></div></div>').join('');
+ document.querySelectorAll('.product').forEach(el=>{let id=el.dataset.id;el.querySelectorAll('[data-field]').forEach(input=>{input.addEventListener('change',()=>{let p=products.find(x=>x.id===id);if(!p)return;p[input.dataset.field]=input.value;if(input.dataset.field==='price'&&input.value==='')p.price=null;save();render()});if(input.type==='number')input.addEventListener('input',()=>{let p=products.find(x=>x.id===id);if(!p)return;p[input.dataset.field]=input.value;save();let out=el.querySelector('.product-total strong');out.textContent=euro(total(p));updateTotals()})});});
+ document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let p=products.find(x=>x.id===b.dataset.remove);if(p&&confirm('Produkt „'+p.name+'“ wirklich entfernen?')){products=products.filter(x=>x.id!==p.id);save();render()}});
+ renderDue();updateTotals();
+}
+function updateTotals(){let sum=products.reduce((a,p)=>a+total(p),0);$('grandTotal').textContent=euro(sum)}
+function renderDue(){let due=products.filter(p=>Number(p.month)===currentMonth&&num(p.qty)>0);$('sellNotice').innerHTML='<strong>Was kann jetzt verkauft werden? · '+months[currentMonth-1]+'</strong>'+(due.length?due.length+' Produkte sind für diesen Monat eingeplant.':'Für diesen Monat ist aktuell kein Produkt mit Menge eingetragen.');$('dueProducts').innerHTML=due.length?due.map(p=>'<div class="sell-item"><div><strong>'+escapeHtml(p.name)+'</strong><small>'+num(p.qty).toLocaleString('de-DE')+' '+escapeHtml(p.unit||'Einheiten')+' · '+euro(num(p.price))+' je '+escapeHtml(p.unit||'Einheit')+'</small></div><div class="sell-value">'+euro(total(p))+'</div></div>').join(''):'<div class="empty">Für '+months[currentMonth-1]+' ist kein Verkauf eingetragen.</div>'}
+$('currentMonth').onchange=()=>{currentMonth=Number($('currentMonth').value);save();renderDue()};
+$('addProduct').onclick=()=>{let name=$('newName').value.trim(),price=$('newPrice').value,unit=$('newUnit').value.trim()||'Einheit';if(!name){alert('Bitte gib einen Produktnamen ein.');return}if(products.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('Dieses Produkt gibt es bereits in deiner Liste.');return}products.push({id:makeId(),name,price:price===''?null:num(price),qty:'',unit,month:''});$('newName').value='';$('newPrice').value='';$('newUnit').value='t';save();render()};
+function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('backup').onclick=()=>download(new Blob([JSON.stringify({products,currentMonth},null,2)],{type:'application/json'}),'ls-ernteplaner-backup.json');
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(Array.isArray(data))data={products:data,currentMonth:currentMonth};if(Array.isArray(data.products)&&confirm('Backup laden und die aktuelle Produktliste ersetzen?')){products=data.products;currentMonth=Number(data.currentMonth)||1;save();render()}}catch(err){alert('Die Datei konnte nicht gelesen werden.')}e.target.value=''};
+$('export').onclick=()=>{let rows=[['Produkt','Menge','Einheit','Preis je Einheit EUR','Verkaufsmonat','Erwarteter Gewinn EUR'],...products.map(p=>[p.name,p.qty,p.unit,p.price??'',p.month?months[Number(p.month)-1]:'',total(p)])],csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'ls-ernte-und-verkaufsplan.csv')};
+render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 </script></body></html>
