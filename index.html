@@ -122,29 +122,16 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function total(p){return (p.litersPerUnit?num(p.qty)*p.litersPerUnit/1000:num(p.qty))*num(p.price)}
 function planData(seasonId,productId){if(!seasonPlans[seasonId])seasonPlans[seasonId]={};if(!seasonPlans[seasonId][productId])seasonPlans[seasonId][productId]={qty:'',month:''};return seasonPlans[seasonId][productId]}
 function plannedTotal(seasonId,p){let d=planData(seasonId,p.id);return (p.litersPerUnit?num(d.qty)*p.litersPerUnit/1000:num(d.qty))*num(p.price)}
-function syncGoatMilkPlanSale(seasonId){
- const p=products.find(x=>x.name.toLowerCase().includes('ziegenmilch'));
- if(!p)return;
- const qty=num(planData(seasonId,p.id).qty);
- const d=seasonData(seasonId,p.id);
- let booking=d.bookings.find(b=>b.autoFromPlan==='goatMilk');
+function syncPlanSale(seasonId,productId){
+ const p=products.find(x=>x.id===productId); if(!p)return;
+ const qty=num(planData(seasonId,p.id).qty),d=seasonData(seasonId,p.id);
+ let booking=d.bookings.find(b=>b.autoFromPlan===true);
  if(!booking&&qty<=0)return;
- if(!booking){
-  booking={id:'auto-goat-milk-'+seasonId,qty:'0',revenue:'0',deductedQty:0,autoFromPlan:'goatMilk'};
-  d.bookings.push(booking);
- }
+ if(!booking){booking={id:'auto-plan-'+seasonId+'-'+productId,qty:'0',revenue:'0',deductedQty:0,autoFromPlan:true};d.bookings.push(booking);}
  const oldDeducted=num(booking.deductedQty),delta=qty-num(booking.qty);
- if(delta>0){
-  const taken=Math.min(delta,num(p.qty));
-  p.qty=String(Math.max(0,num(p.qty)-taken));
-  booking.deductedQty=oldDeducted+taken;
- }else if(delta<0){
-  const restore=Math.min(-delta,oldDeducted);
-  p.qty=String(num(p.qty)+restore);
-  booking.deductedQty=oldDeducted-restore;
- }
- booking.qty=String(qty);
- booking.revenue=String(qty*num(p.price));
+ if(delta>0){const taken=Math.min(delta,num(p.qty));p.qty=String(Math.max(0,num(p.qty)-taken));booking.deductedQty=oldDeducted+taken;}
+ else if(delta<0){const restore=Math.min(-delta,oldDeducted);p.qty=String(num(p.qty)+restore);booking.deductedQty=oldDeducted-restore;}
+ booking.qty=String(qty);booking.revenue=String((p.litersPerUnit?qty*p.litersPerUnit/1000:qty)*num(p.price));
  if(qty<=0)d.bookings=d.bookings.filter(b=>b!==booking);
 }
 function seasonLabel(n){let y=baseYear+Number(n)-1;return 'Erntesaison '+n+' · Mai '+y+' – April '+(y+1)}
@@ -164,7 +151,7 @@ function render(){
  $('currentMonth').value=String(currentMonth);
  let sum=products.reduce((a,p)=>a+plannedTotal(selectedSeason,p),0);$('grandTotal').textContent=euro(sum);
  $('products').innerHTML=products.map(p=>{let plan=planData(selectedSeason,p.id);return '<div class="product" data-id="'+escapeHtml(p.id)+'"><div class="product-top"><div><div class="product-name">'+escapeHtml(p.name)+'</div><div class="product-sub">'+(p.price===null||p.price===''?'Preis noch offen':(p.litersPerUnit?'Preis je 1.000 Liter':'Preis je '+escapeHtml(p.unit||'Einheit')))+'</div></div><button class="remove" data-remove="'+escapeHtml(p.id)+'" aria-label="Produkt löschen">Entfernen</button></div><div class="fields"><div class="field"><label>Menge ('+escapeHtml(p.unit||'Einheit')+')</label><input data-field="qty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="'+escapeHtml(plan.qty)+'"></div><div class="field"><label>'+(p.litersPerUnit?'Preis je 1.000 Liter (€)':'Preis je '+escapeHtml(p.unit||'Einheit')+' (€)')+'</label><input data-field="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Preis fehlt" value="'+(p.price??'')+'"></div><div class="field"><label>Verkaufsmonat</label><select data-field="month"><option value="">Noch offen</option>'+months.map((m,i)=>'<option value="'+(i+1)+'" '+(Number(plan.month)===i+1?'selected':'')+'>'+m+'</option>').join('')+'</select></div></div><div class="product-total"><span>Geplanter Erlös</span><strong>'+euro(plannedTotal(selectedSeason,p))+'</strong>'+(p.litersPerUnit?'<div style="font-size:11px;margin-top:4px">'+(num(plan.qty)*p.litersPerUnit).toLocaleString('de-DE')+' Liter gesamt</div>':'')+'</div></div>';}).join('');
- document.querySelectorAll('#products .product').forEach(el=>{let id=el.dataset.id;el.querySelectorAll('[data-field]').forEach(input=>{input.addEventListener('change',()=>{let p=products.find(x=>x.id===id);if(!p)return;if(input.dataset.field==='price')p.price=input.value===''?null:num(input.value);else planData(selectedSeason,id)[input.dataset.field]=input.value;if(p.name.toLowerCase().includes('ziegenmilch'))syncGoatMilkPlanSale(selectedSeason);save();render();renderSeason()});if(input.type==='number')input.addEventListener('input',()=>{let p=products.find(x=>x.id===id);if(!p)return;if(input.dataset.field==='price')p.price=input.value===''?null:num(input.value);else planData(selectedSeason,id)[input.dataset.field]=input.value;if(p.name.toLowerCase().includes('ziegenmilch'))syncGoatMilkPlanSale(selectedSeason);save();let out=el.querySelector('.product-total strong');out.textContent=euro(plannedTotal(selectedSeason,p));updateTotals()})});});
+ document.querySelectorAll('#products .product').forEach(el=>{let id=el.dataset.id;el.querySelectorAll('[data-field]').forEach(input=>{input.addEventListener('change',()=>{let p=products.find(x=>x.id===id);if(!p)return;if(input.dataset.field==='price')p.price=input.value===''?null:num(input.value);else planData(selectedSeason,id)[input.dataset.field]=input.value;syncPlanSale(selectedSeason,id);save();render();renderSeason()});if(input.type==='number')input.addEventListener('input',()=>{let p=products.find(x=>x.id===id);if(!p)return;if(input.dataset.field==='price')p.price=input.value===''?null:num(input.value);else planData(selectedSeason,id)[input.dataset.field]=input.value;syncPlanSale(selectedSeason,id);save();let out=el.querySelector('.product-total strong');out.textContent=euro(plannedTotal(selectedSeason,p));updateTotals()})});});
  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let p=products.find(x=>x.id===b.dataset.remove);if(p&&confirm('Produkt „'+p.name+'“ wirklich entfernen?')){products=products.filter(x=>x.id!==p.id);save();render()}});
  renderDue();updateTotals();
 }
