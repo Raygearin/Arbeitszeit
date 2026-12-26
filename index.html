@@ -214,10 +214,11 @@ function renderSeason(){
   const soldQty=num(qty),available=num(product?.qty);
   if(soldQty<=0||revenue===''||!Number.isFinite(Number(String(revenue).replace(',','.')))||Number(revenue)<0){alert('Bitte gib eine Verkaufsmenge und den erzielten Gesamterlös ein.');return}
   if(!product){alert('Produkt wurde nicht gefunden.');return}
-  if(soldQty>available){alert('Du hast nur noch '+available.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+(product.unit||'Einheiten')+' auf Lager. Bitte prüfe die Verkaufsmenge.');return}
+  if(soldQty>available&&!confirm('Du hast nur noch '+available.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+(product.unit||'Einheiten')+' auf Lager, möchtest aber '+soldQty.toLocaleString('de-DE',{maximumFractionDigits:2})+' verkaufen. Trotzdem vollständig buchen? Der Lagerbestand wird auf 0 gesetzt.'))return;
   const d=seasonData(selectedSeason,btn.dataset.addBooking);
-  d.bookings.push({id:makeId(),qty,revenue,deductedQty:soldQty});
-  product.qty=String(Math.max(0,available-soldQty));
+  const deductedQty=Math.min(soldQty,available);
+  d.bookings.push({id:makeId(),qty,revenue,deductedQty});
+  product.qty=String(Math.max(0,available-deductedQty));
   save();render();renderSeason();
  });
  $('seasonProducts').querySelectorAll('[data-delete-booking]').forEach(btn=>btn.onclick=()=>{
